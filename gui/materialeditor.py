@@ -131,6 +131,7 @@ class TextureBox(QGroupBox):
         self.slider2set()
         if redisplay:
             self.parent.Tweak(False)
+            self.parent.updateTextureNames()
 
     def emptyMap(self):
         if hasattr(self.material, self.attrib):
@@ -148,6 +149,9 @@ class TextureBox(QGroupBox):
         filename = freq.request()
         if filename is not None:
 
+            if filename in self.parent.texturenames:
+                QMessageBox.critical(self.parent, "Error", "Texture is already in use for this object.")
+                return
             # delete old texture
             #
             if hasattr(self.material, self.attrib):
@@ -211,6 +215,7 @@ class MHMaterialEditor(QWidget):
         self.material = obj.material
         self.tempcolmethod = 1      # preset coloration method
         self.TBoxes = []
+        self.texturenames = []
 
         self.shadertypes = [ 
                 [None, "Phong", "phong", "combination of ambient, diffuse and specular reflection"],
@@ -433,9 +438,14 @@ class MHMaterialEditor(QWidget):
         for m in range(0,len(self.colorationmethods)):
             self.colorationmethods[m][0].setChecked(self.tempcolmethod == (m+1))
 
+    def updateTextureNames(self):
+        self.texturenames = self.material.getAllTextureNames()
+        # print (self.texturenames)
+
     def updateWidgets(self, obj):
         self.object = obj
         self.material = obj.material
+        self.updateTextureNames()
         self.namebox.setText(self.material.name)
         self.descbox.setText(self.material.description)
 

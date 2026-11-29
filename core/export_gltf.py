@@ -729,7 +729,7 @@ class gltfExport:
                     baseweights = None
 
             if baseclass.proxy is not None:
-                proxy = baseclass.attachedAssets
+                proxy = baseclass.attachedAssets[0]
                 if baseweights is not None and active_skeleton:
                     proxy.calculateBoneWeights()
                     baseweights = proxy.bWeights.transferWeights(active_skeleton)

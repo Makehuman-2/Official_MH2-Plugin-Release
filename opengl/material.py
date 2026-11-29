@@ -512,6 +512,19 @@ backfaceCull {self.backfaceCull}
         self.tex_diffuse = MH_Texture(self.glob, self.type, obj=obj)
         return self.tex_diffuse.unicolor(rgb, self.colorToName(rgb))
 
+    def getAllTextureNames(self):
+        """
+        return all absolute pathnames of loaded textures as a list.
+        """
+        texnames = []
+        for tex in (self.tex_diffuse, self.tex_aomap, self.tex_litsphere,
+                self.tex_nomap, self.tex_mrmap, self.tex_emmap, self.tex_mask):
+            if tex is not None:
+                name = tex.getName()
+                if not name.startswith("Generated color"):
+                    texnames.append(name)
+        return texnames
+
     def mapChanged(self, mapname, maptexture):
         oldname = "" if maptexture is None else maptexture.getName()
         if hasattr(self, mapname):

@@ -573,19 +573,25 @@ class MHMainWindow(QMainWindow):
 
     def enforce_limits(self, pos, index):
         """
-        Prevents panels from crossing 50% width
+        Prevents panels from crossing minimal sizes
         index 1 = Left divider | index 2 = Right divider
+        in case of plugins attached, limit must be changed, without it, it is halfway
         """
-        half_way = self.width() // 2
+
+        dividers = 3 if len(self.glob.pluginRepo) > 0 else 2
+        limit = self.width() // dividers
 
         # Handle the Left Divider (Handle 1)
-        if index == 1 and pos > half_way:
-            self.mainSplitter.moveSplitter(half_way, index)
+        if index == 1:
+            if pos > limit:
+                self.mainSplitter.moveSplitter(limit, index)
+            return
 
         # Handle the Right Divider (Handle 2)
         # pos is the absolute position from the left edge of the window
-        if index == 2 and pos < half_way:
-            self.mainSplitter.moveSplitter(half_way, index)
+        if index == 2:
+            if pos < limit:
+                self.mainSplitter.moveSplitter(limit, index)
 
 
     def drawLeftPanel(self):

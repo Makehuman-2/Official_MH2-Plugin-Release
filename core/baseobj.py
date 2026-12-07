@@ -592,6 +592,8 @@ class baseClass():
                 attach.obj.loadMaterial(attach.material)
             attach.createScaleMatrix(self.baseMesh)
 
+        attach.filename = attach.filename[:-5]+"mhbin"  # always change filename to mhbin (mhclo,proxy)
+
         # insert according to z-depth
         cnt = 0
         for elem in self.attachedAssets:

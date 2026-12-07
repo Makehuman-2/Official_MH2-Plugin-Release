@@ -122,6 +122,9 @@ class globalObjects():
             elem.used = False
 
     def getAssetByFilename(self, path):
+        """
+        test if an asset is loaded. Simple file name test.
+        """
         for elem in self.cachedInfo:
             if elem.path == path:
                 return elem
@@ -970,6 +973,7 @@ class programInfo():
 
                 elif extension == ".mhclo" or extension == ".proxy":
                     elem = self.fhelp.getCacheDataMHCLO(path, folder)
+                    elem[2] = elem[2][:-5]+"mhbin"                  # rename to .mhbin
 
                 if elem is not None:
                     data.append(elem)

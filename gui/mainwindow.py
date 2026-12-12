@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 
-from PySide6.QtGui import QIcon, QCloseEvent, QAction, QDesktopServices
+from PySide6.QtGui import QIcon, QCloseEvent, QAction, QDesktopServices, QStandardItemModel
 from PySide6.QtCore import QSize, Qt, QUrl, QTimer
 from gui.prefwindow import  MHPrefWindow
 from gui.logwindow import  MHLogWindow
@@ -77,6 +77,12 @@ class MHMainWindow(QMainWindow):
 
         self.tool_mode = 0          # 0 = files, 1 = modelling, 2 = equipment, 3 = pose, 4 = render, 10 = information
         self.category_mode = 0      # the categories according to tool_mode
+
+        # tree-models here to avoid crashes in qtreeselect
+        #
+        self.treeMorph = QStandardItemModel()
+        self.treePose = QStandardItemModel()
+        self.treeExpr = QStandardItemModel()
 
         self.equipment = [
                 { "func": None, "menu": None, "name": "clothes", "mode": 1 },
@@ -643,7 +649,7 @@ class MHMainWindow(QMainWindow):
                 return
             if self.category_mode == 0:
                 self.leftColumn.setTitle("Modify character :: categories")
-                self.qTree = MHTreeView(self.glob.targetCategories, "Modelling", self.redrawNewCategory, None)
+                self.qTree = MHTreeView(self.glob, self.glob.targetCategories, self.treeMorph, "Modelling", self.redrawNewCategory, None)
                 self.qtreefilter = self.qTree.getStartPattern()
                 self.LeftBox.addWidget(self.qTree)
                 row = self.buttonRow(self.model_buttons)
@@ -692,7 +698,7 @@ class MHMainWindow(QMainWindow):
                 self.lastForm = AnimExpressionEdit(self, self.glob)
                 units = self.glob.baseClass.getFaceUnits()
                 filterparam = units.createFilterDict() if units is not None else {}
-                self.qTree = MHTreeView(filterparam, "Categories", self.redrawNewExpression, None)
+                self.qTree = MHTreeView(self.glob, filterparam, self.treeExpr, "Categories", self.redrawNewExpression, None)
                 self.qtreefilter = self.qTree.getStartPattern()
                 self.LeftBox.addWidget(self.qTree)
                 layout = self.lastForm.addClassWidgets()
@@ -702,7 +708,7 @@ class MHMainWindow(QMainWindow):
                 self.lastForm = AnimPoseEdit(self, self.glob)
                 units = self.glob.baseClass.getBodyUnits()
                 filterparam = units.createFilterDict() if units is not None else {}
-                self.qTree = MHTreeView(filterparam, "Categories", self.redrawNewPose, None)
+                self.qTree = MHTreeView(self.glob, filterparam, self.treePose, "Categories", self.redrawNewPose, None)
                 self.qtreefilter = self.qTree.getStartPattern()
                 self.LeftBox.addWidget(self.qTree)
                 layout = self.lastForm.addClassWidgets()
@@ -835,7 +841,7 @@ class MHMainWindow(QMainWindow):
                     widgetToRemove = layoutItem.widget()
                     widgetToRemove.setParent(None)
                     layout.removeWidget(widgetToRemove)
-                    #print("found widget: " + str(widgetToRemove))
+                    # widgetToRemove.deleteLater() will remove buttons completely
                 elif layoutItem.spacerItem() is not None:
                     layout.removeItem(layoutItem)
                 else:
@@ -846,31 +852,12 @@ class MHMainWindow(QMainWindow):
         self.emptyLayout(self.LeftBox)
         self.emptyLayout(self.ToolBox)
         self.emptyLayout(self.CategoryBox)
-        """
-        if self.LeftBox.isEmpty():
-            print ("LeftBox is empty")
-        else:
-            print ("LeftBox is NOT  empty")
-        if self.ToolBox.isEmpty():
-            print ("ToolBox is empty")
-        else:
-            print ("ToolBox is NOT  empty")
-        if self.CategoryBox is not None and self.CategoryBox.isEmpty():
-            print ("CategoryBox is empty")
-        else:
-            print ("CategoryBox is NOT  empty")
-        """
 
     def setToolModeAndPanel(self, tool, category):
         if self.tool_mode != tool or self.category_mode != category:
             if self.lastForm is not None:
                 self.lastForm.leave()
                 self.lastForm = None
-            """
-            self.emptyLayout(self.LeftBox)
-            self.emptyLayout(self.ToolBox)
-            self.emptyLayout(self.CategoryBox)
-            """
             self.emptyAll()
             self.tool_mode = tool
             self.category_mode = category

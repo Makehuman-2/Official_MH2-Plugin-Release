@@ -9,7 +9,7 @@
 """
 
 from PySide6.QtWidgets import QApplication, QMainWindow, QTreeView, QAbstractItemView, QWidget, QGroupBox, QVBoxLayout, QCheckBox
-from PySide6.QtGui import QStandardItemModel, QStandardItem, QColor, QFont
+from PySide6.QtGui import QStandardItem, QColor, QFont
 
 class JsonItem(QStandardItem):
     def __init__(self, txt="", cat = None, color=QColor(0,0,0)):
@@ -27,7 +27,7 @@ class QTreeMain(QTreeView):
     """
     Main selection of a tree with only one sub-category or as a list
     """
-    def __init__(self, data, callback_redraw, autocollapse=True):
+    def __init__(self, glob, data, treemodel, callback_redraw, autocollapse=True):
         super().__init__()
 
         self.autocollapse = autocollapse
@@ -37,9 +37,9 @@ class QTreeMain(QTreeView):
         self.lastHeadline = ""
         self.callback_redraw = callback_redraw
         self.setSelectionMode(QAbstractItemView.SingleSelection)
-        treeModel = QStandardItemModel()
+        self.treeModel = treemodel
 
-        self.rootNode = treeModel.invisibleRootItem()
+        self.rootNode = self.treeModel.invisibleRootItem()
 
         for elem in data:
             if isinstance(data, dict):
@@ -54,7 +54,7 @@ class QTreeMain(QTreeView):
                 layer1 = JsonItem(elem.capitalize(), elem)
                 self.rootNode.appendRow(layer1)
 
-        self.setModel(treeModel)
+        self.setModel(self.treeModel)
         self.collapseAll()
         self.clicked.connect(self.getValue)
 
@@ -134,26 +134,26 @@ class QTreeMain(QTreeView):
                 self.lastcategory = item.cat
         
 class MHTreeView(QWidget):
-    def __init__(self, data, name="Selection", callback_redraw = None, pre=None, autocollapse=True):
+    def __init__(self, glob, data, treemodel, name="Selection", callback_redraw = None, pre=None, autocollapse=True):
         super().__init__()
         self.start = self._getStartColumn(data)
-        layoutout = QVBoxLayout()
-        gbox = QGroupBox(name)
-        gbox.setObjectName("subwindow")
+        self.layoutout = QVBoxLayout()
+        self.gbox = QGroupBox(name)
+        self.gbox.setObjectName("subwindow")
 
-        layout = QVBoxLayout()
-        self.mt = QTreeMain(data, callback_redraw, autocollapse)
+        self.layout = QVBoxLayout()
+        self.mt = QTreeMain(glob, data, treemodel, callback_redraw, autocollapse)
         if isinstance(data, dict):
             self.b1 = QCheckBox("Collapse non selected branches")
             self.b1.stateChanged.connect(self.btnstate)
             self.b1.setChecked(autocollapse)
-            layout.addWidget(self.b1)
+            self.layout.addWidget(self.b1)
 
-        layout.addWidget(self.mt)
-        gbox.setLayout(layout)
+        self.layout.addWidget(self.mt)
+        self.gbox.setLayout(self.layout)
 
-        layoutout.addWidget(gbox)
-        self.setLayout(layoutout)
+        self.layoutout.addWidget(self.gbox)
+        self.setLayout(self.layoutout)
 
         # preselect first value
         #

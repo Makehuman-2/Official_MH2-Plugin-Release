@@ -1098,7 +1098,7 @@ class programInfo():
         write to logfile
         """
         if self.verbose & level:
-            print ("[" + str(level) + "] " + line)
+            print ("[" + str(level) + "] " + line, flush=True)
 
     def logTime(self, ctime, line):
         """
@@ -1106,7 +1106,7 @@ class programInfo():
         """
         if self.verbose & 8:
             outtime = time.strftime("%Y/%m/%d %H:%M:%S ", time.localtime(ctime))
-            print ("[8] " + outtime + line)
+            print ("[8] " + outtime + line, flush=True)
 
     def dateFileName(self, prefix, postfix):
         return prefix + time.strftime("%Y%m%d-%H%M%S", time.localtime()) + postfix

@@ -147,6 +147,7 @@ class TextureBox(QGroupBox):
         directory = self.material.mhmatdir
         freq = MHFileRequest(self.glob, "Texture (PNG/JPG)", "Images (*.png *.jpg *.jpeg)", directory)
         filename = freq.request()
+        filename = self.glob.env.fullPath(filename) # convert to lowercase in windows etc.
         if filename is not None:
 
             if filename in self.parent.texturenames:

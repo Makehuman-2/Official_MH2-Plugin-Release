@@ -147,8 +147,8 @@ class TextureBox(QGroupBox):
         directory = self.material.mhmatdir
         freq = MHFileRequest(self.glob, "Texture (PNG/JPG)", "Images (*.png *.jpg *.jpeg)", directory)
         filename = freq.request()
-        filename = self.glob.env.fullPath(filename) # convert to lowercase in windows etc.
         if filename is not None:
+            filename = self.glob.env.fullPath(filename) # convert to lowercase in windows etc.
 
             if filename in self.parent.texturenames:
                 QMessageBox.critical(self.parent, "Error", "Texture is already in use for this object.")
